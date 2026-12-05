@@ -1,0 +1,3 @@
+kind: Changed
+body: "The companion cask moved to the `serpentiel/tap` tap: install it with `brew install --cask serpentiel/tap/betterglobekey-companion`."
+time: 2026-12-05T18:10:00.000000+02:00
