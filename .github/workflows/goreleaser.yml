@@ -30,7 +30,7 @@ jobs:
           client-id: ${{ vars.BETTERGLOBEKEY_RELEASE_BOT_CLIENT_ID }}
           private-key: ${{ secrets.BETTERGLOBEKEY_RELEASE_BOT_PRIVATE_KEY }}
           owner: Serpentiel
-          repositories: betterglobekey,homebrew-tools
+          repositories: betterglobekey,homebrew-tap
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
@@ -104,6 +104,7 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           VERSION: ${{ steps.release.outputs.version }}
         run: |
-          gh api repos/Serpentiel/homebrew-tools/dispatches \
-            -f event_type=betterglobekey-release \
+          gh api repos/Serpentiel/homebrew-tap/dispatches \
+            -f event_type=release \
+            -f "client_payload[cask]=betterglobekey-companion" \
             -f "client_payload[version]=$VERSION"

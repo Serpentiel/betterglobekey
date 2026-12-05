@@ -37,11 +37,11 @@ configuration is left untouched.
 
 ## Installing It
 
-The companion is distributed as a Homebrew cask from the `Serpentiel/tools` tap. Installing it also pulls in the
+The companion is distributed as a Homebrew cask from the `serpentiel/tap` tap. Installing it also pulls in the
 **betterglobekey** formula from `homebrew/core` (the command-line tool and its background service):
 
 ```bash
-brew install --cask serpentiel/tools/betterglobekey-companion
+brew install --cask serpentiel/tap/betterglobekey-companion
 ```
 
 > **N.B.** The companion stays in the tap rather than `homebrew/cask`: Homebrew requires cask artifacts to pass

@@ -16,7 +16,8 @@ With Homebrew installed, install **betterglobekey** from `homebrew/core`:
 brew install betterglobekey
 ```
 
-> **N.B.** Existing `Serpentiel/tools` tap installations migrate to `homebrew/core` automatically on `brew update`.
+> **N.B.** Existing installations from the old `serpentiel/tools` tap migrate to `homebrew/core` automatically on
+> `brew update`.
 
 ## Accessibility Permissions
 
