@@ -94,6 +94,9 @@ static void hudEnsureWindow(void) {
 	[hudSubLabel setFont:[NSFont systemFontOfSize:11 weight:NSFontWeightRegular]];
 	[[hudSubLabel cell] setLineBreakMode:NSLineBreakByTruncatingTail];
 	[blur addSubview:hudSubLabel];
+
+	// The window keeps its content view.
+	[blur release];
 }
 
 void hudRun(void) {
@@ -118,7 +121,9 @@ void hudStop(void) {
 		                                  subtype:0
 		                                    data1:0
 		                                    data2:0];
-	  [NSApp postEvent:wake atStart:YES];
+	  if (wake != nil) {
+		  [NSApp postEvent:wake atStart:YES];
+	  }
 	});
 }
 
@@ -131,10 +136,10 @@ void hudShow(const char *ctext, const char *csubtitle) {
 		  hudEnsureWindow();
 	  }
 
-	  BOOL hasSubtitle = subtitle.length > 0;
+	  BOOL hasSubtitle = subtitle.length > 0 ? YES : NO;
 	  [hudLabel setStringValue:text];
 	  [hudSubLabel setStringValue:subtitle];
-	  [hudSubLabel setHidden:!hasSubtitle];
+	  [hudSubLabel setHidden:hasSubtitle ? NO : YES];
 	  // Centre the title vertically when it stands alone.
 	  [hudLabel setFrame:(hasSubtitle ? NSMakeRect(14, 29, hudWidth - 28, 22)
 		                              : NSMakeRect(14, (hudHeight - 22) / 2.0, hudWidth - 28, 22))];
@@ -184,4 +189,8 @@ void hudShow(const char *ctext, const char *csubtitle) {
 			               }];
 		             });
 	});
+
+	// The block holds its own references until it has run.
+	[subtitle release];
+	[text release];
 }

@@ -29,15 +29,22 @@ Prefer to manage tools yourself? You will need:
 
 ## Common Tasks
 
-| Task                 | Description                                               |
-| -------------------- | --------------------------------------------------------- |
-| `task install`       | Download Go modules and install companion dependencies.   |
-| `task build`         | Build the `betterglobekey` binary into `./bin`.           |
-| `task test`          | Run the Go test suite.                                    |
-| `task lint`          | Run all linters via [trunk](https://trunk.io/).           |
-| `task fmt`           | Format the codebase via trunk.                            |
-| `task generate`      | Regenerate Go code from the protobuf contract.            |
-| `task changelog:new` | Add a [changie](https://changie.dev/) changelog fragment. |
+| Task                   | Description                                                                                  |
+| ---------------------- | -------------------------------------------------------------------------------------------- |
+| `task install`         | Download Go modules and install companion dependencies.                                      |
+| `task build`           | Build the `betterglobekey` binary into `./bin`.                                              |
+| `task test`            | Run the Go test suite.                                                                       |
+| `task lint`            | Run all linters via [trunk](https://trunk.io/), then clang-tidy.                             |
+| `task lint:clang-tidy` | Run [clang-tidy](https://clang.llvm.org/extra/clang-tidy/) on the C and Objective-C sources. |
+| `task fmt`             | Format the codebase via trunk.                                                               |
+| `task generate`        | Regenerate Go code from the protobuf contract.                                               |
+| `task changelog:new`   | Add a [changie](https://changie.dev/) changelog fragment.                                    |
+
+`task lint:clang-tidy` looks for bugs in the C and Objective-C sources with the checks in
+[`.clang-tidy`](../.clang-tidy), and any finding fails it; their formatting stays with clang-format, which trunk runs.
+It only runs on macOS and needs a `clang-tidy` that Xcode doesn't ship: `brew install llvm` provides one, which the
+task finds on its own. Each file is checked with its package's own `#cgo CFLAGS`, so the task doesn't need a
+compilation database.
 
 ## The Companion App
 

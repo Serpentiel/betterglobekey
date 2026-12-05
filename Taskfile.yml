@@ -40,9 +40,29 @@ tasks:
       - go test ./...
 
   lint:
-    desc: Run all linters via trunk
+    desc: Run all linters via trunk, then clang-tidy
     cmds:
       - trunk check {{.CLI_ARGS}}
+      - task: lint:clang-tidy
+
+  lint:clang-tidy:
+    desc: Run clang-tidy on the C and Objective-C sources (macOS only)
+    vars:
+      # Xcode doesn't ship clang-tidy, and Homebrew's llvm is keg-only, so its clang-tidy isn't on PATH.
+      CLANG_TIDY:
+        sh: command -v clang-tidy || echo "$(brew --prefix llvm)/bin/clang-tidy"
+      SDK:
+        sh: xcrun --show-sdk-path
+    cmds:
+      # cgo doesn't write a compilation database, so each file gets its package's own #cgo CFLAGS from go list.
+      - |
+        go list -f '{{`{{$p := .}}{{range .CFiles}}{{$p.Dir}}/{{.}} {{join $p.CgoCFLAGS " "}}{{"\n"}}{{end}}{{range .MFiles}}{{$p.Dir}}/{{.}} {{join $p.CgoCFLAGS " "}}{{"\n"}}{{end}}`}}' ./... | {
+          status=0
+          while read -r file flags; do
+            "{{.CLANG_TIDY}}" --quiet "$file" -- $flags -isysroot "{{.SDK}}" || status=1
+          done
+          exit "$status"
+        }
 
   verify:
     desc: The full CI mirror — Go tests and build, companion lint, typecheck, tests

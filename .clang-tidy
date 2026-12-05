@@ -1,0 +1,28 @@
+# clang-tidy looks for bugs in the C and Objective-C sources; clang-format owns their style.
+# Run it with `task lint:clang-tidy` (see docs/development.md).
+Checks:
+  - -*
+  - bugprone-*
+  # The C rules of the CERT standard; the rest are for C++.
+  - cert-*-c
+  - clang-analyzer-*
+  - misc-*
+  - objc-*
+  - performance-*
+  # Flags any neighbouring parameters of the same type, which HID identifiers (vendor, product, location, usage) are.
+  - -bugprone-easily-swappable-parameters
+  # Style: wants literal suffixes in upper case.
+  - -cert-dcl16-c
+  # Style: wants enumerators initialised all or none.
+  - -cert-int09-c
+  # Wants memcpy_s and the like, which macOS doesn't have.
+  - -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
+  # Include hygiene, not bugs, and it argues with the frameworks' umbrella headers.
+  - -misc-include-cleaner
+  # CoreGraphics, IOKit and run-loop callbacks have fixed signatures, and C can't leave a parameter unnamed.
+  - -misc-unused-parameters
+  # Wants every function Go calls made static: their declarations are in the cgo preambles, which it doesn't see.
+  - -misc-use-internal-linkage
+WarningsAsErrors: "*"
+# Only the repository's own headers; the SDK's are not ours to fix.
+HeaderFilterRegex: '/(internal|pkg)/.*\.h$'

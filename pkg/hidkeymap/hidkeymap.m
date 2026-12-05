@@ -43,9 +43,9 @@ static int bgkReadMappings(CFTypeRef value, uint64_t *src, uint64_t *dst, int ca
 	return count;
 }
 
-// bgkBuildMappings returns a new UserKeyMapping value holding the count pairs in
+// bgkCreateMappings returns a new UserKeyMapping value holding the count pairs in
 // src and dst. The caller releases it.
-static CFArrayRef bgkBuildMappings(const uint64_t *src, const uint64_t *dst, int count) {
+static CFArrayRef bgkCreateMappings(const uint64_t *src, const uint64_t *dst, int count) {
 	CFMutableArrayRef mappings = CFArrayCreateMutable(kCFAllocatorDefault, count, &kCFTypeArrayCallBacks);
 
 	for (int i = 0; i < count; i++) {
@@ -94,7 +94,7 @@ int bgkKeymapSet(const uint64_t *src, const uint64_t *dst, int count) {
 		return 0;
 	}
 
-	CFArrayRef mappings = bgkBuildMappings(src, dst, count);
+	CFArrayRef mappings = bgkCreateMappings(src, dst, count);
 	int ok = IOHIDEventSystemClientSetProperty(client, bgkKeymapProperty, mappings) ? 1 : 0;
 
 	CFRelease(mappings);
@@ -149,9 +149,9 @@ static uint64_t bgkRegistryID(IOHIDServiceClientRef service) {
 	return id;
 }
 
-// bgkKeyboardServices returns the connected keyboard services, or NULL. The
+// bgkCopyKeyboardServices returns the connected keyboard services, or NULL. The
 // caller releases the array.
-static CFArrayRef bgkKeyboardServices(IOHIDEventSystemClientRef client) {
+static CFArrayRef bgkCopyKeyboardServices(IOHIDEventSystemClientRef client) {
 	CFArrayRef services = IOHIDEventSystemClientCopyServices(client);
 	if (services == NULL) {
 		return NULL;
@@ -180,7 +180,7 @@ int bgkKeyboardsList(bgkKeyboard *out, int capacity) {
 		return bgkUnavailable;
 	}
 
-	CFArrayRef keyboards = bgkKeyboardServices(client);
+	CFArrayRef keyboards = bgkCopyKeyboardServices(client);
 	if (keyboards == NULL) {
 		CFRelease(client);
 		return bgkUnavailable;
@@ -229,7 +229,7 @@ int bgkKeyboardKeymapGet(uint64_t id, uint64_t *src, uint64_t *dst, int capacity
 		return bgkUnavailable;
 	}
 
-	CFArrayRef keyboards = bgkKeyboardServices(client);
+	CFArrayRef keyboards = bgkCopyKeyboardServices(client);
 	if (keyboards == NULL) {
 		CFRelease(client);
 		return bgkUnavailable;
@@ -262,7 +262,7 @@ int bgkKeyboardKeymapSet(uint64_t id, const uint64_t *src, const uint64_t *dst, 
 		return bgkUnavailable;
 	}
 
-	CFArrayRef keyboards = bgkKeyboardServices(client);
+	CFArrayRef keyboards = bgkCopyKeyboardServices(client);
 	if (keyboards == NULL) {
 		CFRelease(client);
 		return bgkUnavailable;
@@ -272,7 +272,7 @@ int bgkKeyboardKeymapSet(uint64_t id, const uint64_t *src, const uint64_t *dst, 
 	IOHIDServiceClientRef service = bgkFindKeyboard(keyboards, id);
 
 	if (service != NULL) {
-		CFArrayRef mappings = bgkBuildMappings(src, dst, count);
+		CFArrayRef mappings = bgkCreateMappings(src, dst, count);
 		result = IOHIDServiceClientSetProperty(service, bgkKeymapProperty, mappings) ? 1 : 0;
 		CFRelease(mappings);
 	}
