@@ -1,0 +1,3 @@
+kind: Fixed
+body: The service no longer leaks a little memory every time it shows the HUD.
+time: 2026-12-05T04:00:00.000000+02:00

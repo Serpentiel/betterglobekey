@@ -37,7 +37,7 @@ static const CGEventType bgkSystemDefined = 14;
 static const short bgkAuxControlButtons = 8;
 
 // bgkKeyStateDown is NX_KEYDOWN as carried in a media event's data1.
-static const long bgkKeyStateDown = 0x0A;
+static const NSUInteger bgkKeyStateDown = 0x0A;
 
 // bgkLock guards the trigger, reverse mask, and press state, which the daemon
 // reconfigures from another thread while the tap callback reads them.
@@ -161,8 +161,9 @@ static void bgkHIDValue(void *context, IOReturn status, void *sender, IOHIDValue
 	}
 }
 
-// bgkMatching returns a matching dictionary for devices of a usage page and usage.
-static CFDictionaryRef bgkMatching(int page, int usage) {
+// bgkCreateMatching returns a new matching dictionary for devices of a usage page
+// and usage. The caller releases it.
+static CFDictionaryRef bgkCreateMatching(int page, int usage) {
 	CFNumberRef pageNumber = CFNumberCreate(kCFAllocatorDefault, kCFNumberIntType, &page);
 	CFNumberRef usageNumber = CFNumberCreate(kCFAllocatorDefault, kCFNumberIntType, &usage);
 	const void *keys[] = {CFSTR(kIOHIDDeviceUsagePageKey), CFSTR(kIOHIDDeviceUsageKey)};
@@ -181,8 +182,8 @@ static CFDictionaryRef bgkMatching(int page, int usage) {
 static IOHIDManagerRef bgkCreateHID(void) {
 	IOHIDManagerRef manager = IOHIDManagerCreate(kCFAllocatorDefault, kIOHIDOptionsTypeNone);
 
-	CFDictionaryRef keyboards = bgkMatching(kHIDPage_GenericDesktop, kHIDUsage_GD_Keyboard);
-	CFDictionaryRef consumer = bgkMatching(kHIDPage_Consumer, kHIDUsage_Csmr_ConsumerControl);
+	CFDictionaryRef keyboards = bgkCreateMatching(kHIDPage_GenericDesktop, kHIDUsage_GD_Keyboard);
+	CFDictionaryRef consumer = bgkCreateMatching(kHIDPage_Consumer, kHIDUsage_Csmr_ConsumerControl);
 	const void *matches[] = {keyboards, consumer};
 	CFArrayRef matching = CFArrayCreate(kCFAllocatorDefault, matches, 2, &kCFTypeArrayCallBacks);
 
@@ -307,7 +308,7 @@ static int bgkIsMediaKeyDown(CGEventRef event) {
 			return 0;
 		}
 
-		return ((nsEvent.data1 & 0xFF00) >> 8) == bgkKeyStateDown ? 1 : 0;
+		return (((NSUInteger)nsEvent.data1 & 0xFF00U) >> 8U) == bgkKeyStateDown ? 1 : 0;
 	}
 }
 
