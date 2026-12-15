@@ -50,13 +50,13 @@ lint:
     - stylelint@18.2.0
     - clang-format@20.1.0
     - actionlint@1.7.12
-    - checkov@3.4.14
+    - checkov@3.4.15
     - git-diff-check
     - gofmt@1.20.4
-    - golangci-lint2@2.15.0
+    - golangci-lint2@2.16.0
     - markdownlint@0.50.1
     - osv-scanner@2.7.1
-    - prettier@3.10.2
+    - prettier@3.10.3
     - trivy@0.77.0
     - trufflehog@3.100.1
     - yamllint@1.38.0
