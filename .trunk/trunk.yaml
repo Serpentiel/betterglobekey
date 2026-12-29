@@ -47,18 +47,18 @@ lint:
         - c++
   enabled:
     - buf-lint@1.76.0
-    - stylelint@18.2.0
+    - stylelint@18.3.0
     - clang-format@20.1.0
     - actionlint@1.17.1
-    - checkov@3.4.15
+    - checkov@3.4.18
     - git-diff-check
     - gofmt@1.20.4
     - golangci-lint2@2.16.0
     - markdownlint@0.50.1
-    - osv-scanner@2.8.0
+    - osv-scanner@2.8.1
     - prettier@3.10.3
     - trivy@0.77.0
-    - trufflehog@3.100.2
+    - trufflehog@3.101.0
     - yamllint@1.38.0
   ignore:
     - linters:
